@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Dribble">
+  <title>Dribble Hero – Screen</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- PeerJS: WebRTC made simple, uses the free PeerJS cloud server for pairing -->
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+</head>
+<body class="game-page">
+  <canvas id="field"></canvas>
+
+  <!-- Heads-up display, always visible -->
+  <div id="hud">
+    <div class="stat"><div class="label">Score</div><div class="value" id="hudScore">0</div></div>
+    <div class="stat"><div class="label">Streak</div><div class="value" id="hudStreak">0</div></div>
+    <div class="stat"><div class="label" id="hudThirdLabel">Lives</div><div class="value" id="hudThird">3</div></div>
+    <div class="stat"><div class="label" id="hudStatLabel">Dribbles / s</div><div class="value" id="hudStat">0.0</div></div>
+    <div class="hud-right">
+      <div id="hudStatus" class="pill">Starting…</div>
+      <button id="pauseBtn" class="small-btn">Menu</button>
+    </div>
+  </div>
+
+  <div id="warning" hidden>BALL LOST</div>
+
+  <!-- Menu / pairing screen -->
+  <div id="menu" class="overlay">
+    <div class="menu-card">
+      <div class="pair-box">
+        <div class="label">Room code</div>
+        <div id="roomCode" class="room-code">····</div>
+        <div id="connStatus" class="status">Connecting to pairing server…</div>
+      </div>
+
+      <div class="settings">
+        <div class="setting-row"><span>Game</span>
+          <div class="seg" data-setting="game">
+            <button data-value="dribble">Dribble</button>
+            <button data-value="angles">Keeper angles</button>
+            <button data-value="shots">Keeper shots</button>
+          </div>
+        </div>
+        <div class="setting-row"><span>Difficulty</span>
+          <div class="seg" data-setting="difficulty">
+            <button data-value="easy">Easy</button>
+            <button data-value="medium">Medium</button>
+            <button data-value="hard">Hard</button>
+          </div>
+        </div>
+        <div class="setting-row"><span>Mode</span>
+          <div class="seg" data-setting="mode">
+            <button data-value="lives">3 Lives</button>
+            <button data-value="practice">Practice</button>
+            <button data-value="timed">60 s</button>
+          </div>
+        </div>
+        <div class="setting-row"><span>Smoothing</span>
+          <div class="seg" data-setting="smoothing">
+            <button data-value="true">On</button>
+            <button data-value="false">Off</button>
+          </div>
+        </div>
+        <div class="setting-row"><span>Input</span>
+          <div class="seg" data-setting="simulate">
+            <button data-value="false">Camera</button>
+            <button data-value="true">Mouse / touch</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="result" hidden></div>
+
+      <div class="menu-buttons">
+        <button id="resumeBtn" class="big-btn secondary" hidden>Resume</button>
+        <button id="startBtn" class="big-btn">Start</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="common.js"></script>
+  <script src="game.js"></script>
+  <!-- game types: each one registers itself in GAME_TYPES -->
+  <script src="dribble.js"></script>
+  <script src="keeper.js"></script>
+</body>
+</html>
