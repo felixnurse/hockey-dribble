@@ -495,6 +495,126 @@ $('connectBtn').addEventListener('click', () => {
 $('codeInput').value = loadSetting('lastCode', '');
 $('codeInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('connectBtn').click(); });
 
+// ======================= Body (pose) tracking =======================
+// Uses Google's MediaPipe Pose Landmarker, loaded from a CDN only when body mode is first used.
+// It finds the player's body in each frame; we send 17 points (see POSE_NAMES in common.js) as
+// fractions 0..1 of the image, plus the hip centre as the ordinary x (so the other keeper games
+// work with body tracking too, using the lane calibration).
+const MP_BASE = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+const POSE_MODEL_URL =
+  'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
+const BONES = [ // pairs of indices into POSE_NAMES, for drawing the stick figure
+  [1, 2], [1, 3], [3, 5], [5, 7], [2, 4], [4, 6], [6, 8], [1, 9], [2, 10], [9, 10],
+  [9, 11], [11, 13], [13, 15], [10, 12], [12, 14], [14, 16],
+];
+
+let trackMode = loadSetting('trackMode', 'colour'); // 'colour' | 'pose'
+let poseLandmarker = null;
+let poseLoading = false;
+let lastVideoTime = -1;
+let lastPose = null;    // [[x, y, visibility], …] in POSE_NAMES order, or null
+const poseCanvas = $('poseCanvas');
+const poseCtx = poseCanvas.getContext('2d');
+
+async function loadPoseModel() {
+  if (poseLandmarker || poseLoading) return;
+  poseLoading = true;
+  $('poseStatus').textContent = 'Loading the body tracking model (about 15 MB the first time)…';
+  try {
+    const vision = await import(MP_BASE + '/vision_bundle.mjs');
+    const files = await vision.FilesetResolver.forVisionTasks(MP_BASE + '/wasm');
+    const make = (delegate) => vision.PoseLandmarker.createFromOptions(files, {
+      baseOptions: { modelAssetPath: POSE_MODEL_URL, delegate },
+      runningMode: 'VIDEO',
+      numPoses: 1,
+    });
+    try {
+      poseLandmarker = await make('GPU');
+    } catch (e) {
+      console.warn('GPU pose tracking failed, using the CPU instead', e);
+      poseLandmarker = await make('CPU');
+    }
+    $('poseStatus').textContent = 'Body tracking ready ✓ Stand back so your whole body is in view.';
+  } catch (e) {
+    console.error(e);
+    $('poseStatus').textContent = 'Couldn\'t load body tracking: ' + e.message;
+  } finally {
+    poseLoading = false;
+  }
+}
+
+function processPose(now) {
+  if (!poseLandmarker) return;
+  if (video.currentTime === lastVideoTime) return; // no new camera frame yet
+  lastVideoTime = video.currentTime;
+  const result = poseLandmarker.detectForVideo(video, now);
+  const lm = result.landmarks && result.landmarks[0];
+  track.area = 0;
+  if (!lm) {
+    lastPose = null;
+    track.found = false;
+    track.conf = 0;
+    return;
+  }
+  lastPose = POSE_IDS.map((i) => {
+    const p = lm[i];
+    const x = mirror ? 1 - p.x : p.x;
+    return [+x.toFixed(4), +p.y.toFixed(4), +(p.visibility ?? 1).toFixed(2)];
+  });
+  // Confidence: how clearly the shoulders and hips are seen.
+  const core = [1, 2, 9, 10].map((i) => lastPose[i][2]);
+  track.conf = core.reduce((a, b) => a + b, 0) / core.length;
+  track.found = track.conf > 0.3;
+  track.rawX = (lastPose[9][0] + lastPose[10][0]) / 2; // hip centre
+  track.rawY = (lastPose[9][1] + lastPose[10][1]) / 2;
+  track.x = laneX(track.rawX);
+}
+
+function drawPose() {
+  const w = 480;
+  const h = Math.round((w * video.videoHeight) / video.videoWidth) || 360;
+  if (poseCanvas.width !== w || poseCanvas.height !== h) { poseCanvas.width = w; poseCanvas.height = h; }
+  poseCtx.clearRect(0, 0, w, h);
+  // calibrated lane positions
+  poseCtx.fillStyle = 'rgba(80,160,255,0.85)';
+  for (const k of ['left', 'centre', 'right']) poseCtx.fillRect(Math.round(lanes[k] * w) - 1, 0, 2, h);
+  if (!lastPose) return;
+  poseCtx.lineWidth = 5;
+  poseCtx.lineCap = 'round';
+  poseCtx.strokeStyle = '#00ff78';
+  for (const [a, b] of BONES) {
+    const p = lastPose[a], q = lastPose[b];
+    if (p[2] < 0.3 || q[2] < 0.3) continue;
+    poseCtx.beginPath();
+    poseCtx.moveTo(p[0] * w, p[1] * h);
+    poseCtx.lineTo(q[0] * w, q[1] * h);
+    poseCtx.stroke();
+  }
+  poseCtx.fillStyle = '#ffeb3b';
+  for (const p of lastPose) {
+    if (p[2] < 0.3) continue;
+    poseCtx.beginPath();
+    poseCtx.arc(p[0] * w, p[1] * h, 5, 0, Math.PI * 2);
+    poseCtx.fill();
+  }
+}
+
+function applyTrackMode() {
+  $('trackMode').value = trackMode;
+  document.body.classList.toggle('pose-mode', trackMode === 'pose');
+  $('previewTitle').textContent = trackMode === 'pose'
+    ? '2 · Stand back so your whole body is in view'
+    : '2 · Tap the ball (or keeper marker) to pick its colour';
+  if (trackMode === 'pose') loadPoseModel();
+  else $('poseStatus').textContent = '';
+  lastPose = null;
+}
+$('trackMode').addEventListener('change', () => {
+  trackMode = $('trackMode').value;
+  saveSetting('trackMode', trackMode);
+  applyTrackMode();
+});
+
 // ======================= Main loop =======================
 let frames = 0;
 let fpsT0 = performance.now();
@@ -521,9 +641,14 @@ function loop() {
     track.rawY = 0.5;
   } else {
     if (!cameraStarted || video.readyState < 2 || !video.videoWidth) return;
-    if (video.videoWidth !== srcW || video.videoHeight !== srcH) sizeBuffers();
-    const bestLabel = processFrame();
-    drawOverlay(bestLabel);
+    if (trackMode === 'pose') {
+      processPose(now);
+      drawPose();
+    } else {
+      if (video.videoWidth !== srcW || video.videoHeight !== srcH) sizeBuffers();
+      const bestLabel = processFrame();
+      drawOverlay(bestLabel);
+    }
   }
 
   // Send every frame. When the ball is lost we send conf 0 and the last known x.
@@ -535,6 +660,10 @@ function loop() {
     area: track.area,
     t: now,
     rtt: rttMs === null ? null : Math.round(rttMs),
+    // body mode only: the stick figure points, and the picture's width/height ratio
+    pose: trackMode === 'pose' && lastPose && !$('testMode').checked
+      ? { pts: lastPose, aspect: +(video.videoWidth / video.videoHeight).toFixed(3) }
+      : undefined,
   });
 
   updateReadouts();
@@ -609,6 +738,8 @@ function startDemo() {
 // ======================= Start up =======================
 const PARAMS = new URLSearchParams(location.search);
 const DEMO = PARAMS.has('demo');
+if (DEMO) trackMode = 'colour';
+applyTrackMode();
 if (DEMO) {
   startDemo();
 } else if (PARAMS.get('code')) {

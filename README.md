@@ -21,6 +21,8 @@ It's plain HTML/CSS/JS with no build step, so it runs on any static HTTPS host, 
 | `game.html` / `game.js` | Game screen: room code, menu, HUD, countdown, scoring, mouse/touch simulation, demo mode (`?demo=dribble`) |
 | `dribble.js` | The dribble game (gates) |
 | `keeper.js` | The goalkeeper games (angles and shots) |
+| `reactions.js` | Keeper reactions: stick figure from body tracking, reach balls with hands and feet |
+| `bump-version.sh` | Run before each deploy: updates the `?v=` on file links so browsers don't use stale cached files |
 | `sensor.html` / `sensor.js` | Camera page: colour tracking, calibration, crop, mirroring, sends `{x, y, conf, t}`. `?code=ABCD` connects automatically; `?demo=1` tracks a drawn ball |
 | `common.js` | Shared helpers: PeerJS id prefix, room codes, localStorage, screen wake lock |
 | `style.css` | Shared styles |
@@ -58,6 +60,16 @@ Setting up the camera for the keeper games:
 - Wear one **bright coloured marker** the camera can track: a bib, or coloured tape on the helmet or chest. Pick a colour that isn't in your kit or the room. Tap it on the preview to pick its colour, and use the crop box to hide anything else that colour.
 - Calibrate with the lane buttons by standing at your far left, centre and far right. This calibration replaces the dribbling one, so recalibrate when you switch between dribbling and keeping.
 - Smoothing makes the keeper glide but adds a little lag. Try both settings.
+- Instead of a marker, you can set the camera page's **Track** to **Body**. It then follows your hips, using the same left/centre/right calibration.
+
+### Keeper reactions (body tracking)
+
+Played like a dance game: you appear as a stick figure that copies your arms, body and legs. Balls pop up around you. Touch the yellow ✋ ones with a hand and the blue 🦶 ones with a foot before the shrinking ring closes. Each save shows your reaction time.
+
+- On the camera page, set **Track** to **Body (stick figure)**. The first time, it downloads Google's MediaPipe pose model (about 15 MB). After that the browser keeps it.
+- Stand 2–3 m from the camera so it sees you from head to toe. The balls are placed to fit your size.
+- Body tracking needs more processing power than colour tracking. A recent phone, tablet or laptop is best.
+- Without a camera, choose **Input → Mouse / touch**: the figure reaches towards the pointer.
 
 ## Testing locally on a Mac
 
@@ -72,6 +84,8 @@ python3 -m http.server 8000
 - Camera access only works on `localhost` or HTTPS. That's why a phone needs the deployed (HTTPS) site rather than `http://<your-mac-ip>:8000`.
 
 ## Deploying to GitHub Pages
+
+Before each deploy, run `./bump-version.sh`. GitHub Pages lets browsers keep files for 10 minutes, so without new `?v=` numbers a visitor can get a new page with old scripts.
 
 ```bash
 gh repo create hockey-dribble --public --source=. --push

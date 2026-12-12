@@ -65,3 +65,10 @@ async function keepScreenAwake() {
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && wakeLockWanted) keepScreenAwake();
 });
+
+// ---- Body tracking (pose) points sent from the camera page to the game ----
+// MediaPipe's pose model finds 33 body landmarks; we send these 17, in this order.
+// "l"/"r" are the player's own left and right.
+const POSE_IDS = [0, 11, 12, 13, 14, 15, 16, 19, 20, 23, 24, 25, 26, 27, 28, 31, 32];
+const POSE_NAMES = ['nose', 'lShoulder', 'rShoulder', 'lElbow', 'rElbow', 'lWrist', 'rWrist',
+  'lHand', 'rHand', 'lHip', 'rHip', 'lKnee', 'rKnee', 'lAnkle', 'rAnkle', 'lFoot', 'rFoot'];

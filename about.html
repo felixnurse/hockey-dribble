@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>About Dribble Hero</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=20261212095400">
 </head>
 <body>
   <nav class="top-nav">
@@ -29,7 +29,7 @@
 
     <article class="game-card">
       <div class="demo-frame">
-        <iframe src="game.html?demo=dribble" loading="lazy" title="Dribble game demo" tabindex="-1"></iframe>
+        <iframe src="game.html?demo=dribble&v=20261212095400" loading="lazy" title="Dribble game demo" tabindex="-1"></iframe>
         <span class="demo-label">Live demo</span>
       </div>
       <div>
@@ -47,7 +47,7 @@
 
     <article class="game-card">
       <div class="demo-frame">
-        <iframe src="game.html?demo=angles" loading="lazy" title="Keeper angles demo" tabindex="-1"></iframe>
+        <iframe src="game.html?demo=angles&v=20261212095400" loading="lazy" title="Keeper angles demo" tabindex="-1"></iframe>
         <span class="demo-label">Live demo</span>
       </div>
       <div>
@@ -66,7 +66,7 @@
 
     <article class="game-card">
       <div class="demo-frame">
-        <iframe src="game.html?demo=shots" loading="lazy" title="Keeper shots demo" tabindex="-1"></iframe>
+        <iframe src="game.html?demo=shots&v=20261212095400" loading="lazy" title="Keeper shots demo" tabindex="-1"></iframe>
         <span class="demo-label">Live demo</span>
       </div>
       <div>
@@ -82,10 +82,30 @@
       </div>
     </article>
 
+
+    <article class="game-card">
+      <div class="demo-frame">
+        <iframe src="game.html?demo=reactions&v=20261212095400" loading="lazy" title="Keeper reactions demo" tabindex="-1"></iframe>
+        <span class="demo-label">Live demo</span>
+      </div>
+      <div>
+        <span class="tag">Goalkeeping · body tracking</span>
+        <h3>Keeper reactions</h3>
+        <p>You appear on screen as a stick figure that copies your arms, body and legs. Balls pop up around you:
+          touch the yellow ✋ ones with a hand and the blue 🦶 ones with a foot before the ring closes.</p>
+        <ul>
+          <li>Trains reactions with every limb: high and wide hand saves, low kick saves</li>
+          <li>Each save shows your <strong>reaction time</strong>, with your average on the HUD</li>
+          <li>Balls are placed to fit your size, so they're always within reach</li>
+          <li>No marker needed: the camera tracks your whole body</li>
+        </ul>
+      </div>
+    </article>
+
     <h2>The camera</h2>
     <article class="game-card">
       <div class="demo-frame camera">
-        <iframe src="sensor.html?demo=1" loading="lazy" title="Camera tracking demo" tabindex="-1"></iframe>
+        <iframe src="sensor.html?demo=1&v=20261212095400" loading="lazy" title="Camera tracking demo" tabindex="-1"></iframe>
         <span class="demo-label">Tracking demo</span>
       </div>
       <div>
@@ -97,7 +117,8 @@
           <li><strong style="color:#ff00ff">Purple</strong>: other things the same colour</li>
           <li>The <strong>crop box</strong> hides everything outside your dribbling area (here, the cone in the corner)</li>
           <li><strong>Blue lines</strong>: your far left, centre and far right, set by calibration</li>
-          <li>For the keeper games, wear a bright marker (a bib, or tape on the helmet) instead</li>
+          <li>For Keeper angles and shots, wear a bright marker (a bib, or tape on the helmet), or use body tracking</li>
+          <li><strong>Body mode</strong> tracks your whole body as a stick figure instead, for Keeper reactions (and it works for the other keeper games too)</li>
         </ul>
       </div>
     </article>
@@ -129,9 +150,9 @@
         <div class="icon">🥅</div>
         <h3>Goalkeeper</h3>
         <ol>
-          <li>Put the camera 2–3 m in front of you, about waist height.</li>
-          <li>Wear one bright marker and tap it on the camera preview.</li>
-          <li>Calibrate by standing at your far left, centre and far right.</li>
+          <li>Put the camera 2–3 m in front of you, about waist height, so it sees you from head to toe.</li>
+          <li>On the camera page, set <strong>Track</strong> to <strong>Body</strong> (or wear a bright marker and tap it).</li>
+          <li>For Angles and Shots, calibrate by standing at your far left, centre and far right.</li>
         </ol>
       </div>
     </div>

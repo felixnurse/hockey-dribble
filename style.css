@@ -374,3 +374,11 @@ body.demo .preview { margin-top: 0; }
 }
 
 .big-btn small { display: block; font-size: 0.62em; font-weight: 500; opacity: 0.75; margin-top: 0.3em; }
+
+/* ---------------- Body (pose) tracking on the camera page ---------------- */
+#poseCanvas { display: none; }
+body.pose-mode #poseCanvas { display: block; }
+body.pose-mode #overlay,
+body.pose-mode .colour-only,
+body.pose-mode .swatch { display: none; }
+#poseCanvas { image-rendering: auto; }

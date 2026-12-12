@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Dribble">
   <title>Dribble Hero – Screen</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=20261212095400">
   <!-- PeerJS: WebRTC made simple, uses the free PeerJS cloud server for pairing -->
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 </head>
@@ -53,6 +53,7 @@
             <button data-value="dribble">Dribble</button>
             <button data-value="angles">Keeper angles</button>
             <button data-value="shots">Keeper shots</button>
+            <button data-value="reactions">Keeper reactions</button>
           </div>
         </div>
         <div class="setting-row"><span>Difficulty</span>
@@ -92,10 +93,11 @@
     </div>
   </div>
 
-  <script src="common.js"></script>
-  <script src="game.js"></script>
+  <script src="common.js?v=20261212095400"></script>
+  <script src="game.js?v=20261212095400"></script>
   <!-- game types: each one registers itself in GAME_TYPES -->
-  <script src="dribble.js"></script>
-  <script src="keeper.js"></script>
+  <script src="dribble.js?v=20261212095400"></script>
+  <script src="keeper.js?v=20261212095400"></script>
+  <script src="reactions.js?v=20261212095400"></script>
 </body>
 </html>

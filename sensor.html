@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Dribble Cam">
   <title>Dribble Hero – Camera</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=20261212095400">
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 </head>
 <body>
@@ -29,12 +29,20 @@
         <option value="user">Front (selfie) camera</option>
       </select>
     </label>
+    <label class="check">Track:
+      <select id="trackMode" class="facing-select">
+        <option value="colour">Ball or marker (by colour)</option>
+        <option value="pose">Body (stick figure, for Keeper reactions)</option>
+      </select>
+    </label>
+    <div id="poseStatus" class="small"></div>
 
     <!-- 2. Camera preview with debug overlay -->
-    <h2>2 · Tap the ball (or keeper marker) to pick its colour</h2>
+    <h2 id="previewTitle">2 · Tap the ball (or keeper marker) to pick its colour</h2>
     <div class="preview" id="preview">
       <video id="video" playsinline muted autoplay></video>
       <canvas id="overlay"></canvas>
+      <canvas id="poseCanvas"></canvas>
       <div class="fps" id="fps">– fps</div>
       <div class="tap-hint" id="tapHint">Tap the ball <span id="swatch" class="swatch"></span></div>
     </div>
@@ -50,6 +58,8 @@
     <div class="xbar"><div class="mid"></div><div class="dot" id="xdot"></div></div>
     <label class="check"><input type="checkbox" id="mirror" checked> Mirror image (camera faces me). Your left should be on the left of the preview.</label>
 
+    <!-- Sections 3 and 4 only apply to colour tracking; they're hidden in body mode. -->
+    <section class="colour-only">
     <!-- 3. Crop -->
     <h2>3 · Crop (optional)</h2>
     <p class="small">Only the area inside the crop box is searched for the ball. Use it to block out shoes, furniture or
@@ -68,10 +78,11 @@
     <p class="small">Purple = matched pixels, green = the blob used as the ball, cross = its centre.
       Widen the tolerances until the ball is solid green; narrow them if the floor or shoes turn purple.
       A white ball ignores hue (only saturation and brightness count).</p>
+    </section>
 
     <!-- 5. Lane calibration -->
     <h2>5 · Lane calibration</h2>
-    <p class="small">Put the ball at each position and tap its button. For the keeper games, stand at your furthest left, centre and right positions instead. The blue lines on the preview show the saved positions. Recalibrate whenever you move the phone.</p>
+    <p class="small">Put the ball at each position and tap its button. For the keeper games, stand at your furthest left, centre and right positions instead (in body mode, your hips are what's measured). The blue lines on the preview show the saved positions. Recalibrate whenever you move the phone.</p>
     <div class="row">
       <button class="btn" data-lane="left">Far left</button>
       <button class="btn" data-lane="centre">Centre</button>
@@ -88,7 +99,7 @@
     <input type="range" id="testSlider" min="-1" max="1" step="0.01" value="0" style="width:100%">
   </main>
 
-  <script src="common.js"></script>
-  <script src="sensor.js"></script>
+  <script src="common.js?v=20261212095400"></script>
+  <script src="sensor.js?v=20261212095400"></script>
 </body>
 </html>

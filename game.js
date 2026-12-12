@@ -4,6 +4,7 @@
  * The actual games live in their own files and register themselves in GAME_TYPES:
  *   dribble.js  — gates scroll down, steer the ball through the gaps
  *   keeper.js   — goalkeeper games: "angles" (positioning) and "shots" (shot stopping)
+ *   reactions.js — goalkeeper reactions: reach the balls with your hands or feet (body tracking)
  *
  * Input: x from -1 (far left) … 0 (centre) … +1 (far right), either from the
  * iPhone sensor or from the mouse / a finger ("simulate" mode).
@@ -23,6 +24,7 @@
  *   draw(now, game)       draw everything (game is null in the menu before a game)
  *   summary(game)         extra text for the results panel
  *   autopilot(game, now)  the x a good player would aim for (drives the About page demos)
+ *   demoStep(game, dt, now) optional: run the demo player itself instead of using autopilot
  */
 'use strict';
 
@@ -80,6 +82,8 @@ let sensorConf = 0;
 let lowConfSince = 0;   // when confidence first dropped below CONF_LOST (0 = it hasn't)
 let sensorRtt = null;   // round trip time in ms, as measured by the sensor
 let msgTimes = [];      // arrival times of recent messages, to show the message rate
+let latestPose = null;  // body tracking: { pts, aspect, at } from the camera page in body mode
+let pointerPx = null;   // last mouse / finger position on screen { x, y } (simulate mode)
 
 // Direction-change tracking (a measure of dribble / footwork speed)
 const dir = { lastX: null, lastT: 0, lastSign: 0, changes: [] };
@@ -175,6 +179,7 @@ function onSensorMessage(msg) {
   msgTimes.push(now);
   sensorConf = msg.conf;
   if (typeof msg.rtt === 'number') sensorRtt = msg.rtt;
+  if (msg.pose && Array.isArray(msg.pose.pts)) latestPose = { pts: msg.pose.pts, aspect: msg.pose.aspect, at: now };
 
   if (msg.conf < CONF_LOST) {
     if (!lowConfSince) lowConfSince = now;
@@ -192,6 +197,7 @@ function onSensorMessage(msg) {
 // ======================= Simulated sensor (mouse / touch) =======================
 function onPointer(e) {
   if (!settings.simulate) return;
+  pointerPx = { x: e.clientX, y: e.clientY };
   inputX = clamp(pxToX(e.clientX), -1, 1);
   trackDirection(inputX, performance.now());
 }
@@ -261,6 +267,7 @@ function newGame() {
 // Demo autopilot: chase the game's suggested target, a little late and at a human speed.
 const demoTargets = [];
 function demoStep(dt, now) {
+  if (game.type.demoStep) { game.type.demoStep(game, dt, now); return; }
   demoTargets.push({ t: now, x: game.type.autopilot(game, now) });
   while (demoTargets.length > 1 && demoTargets[1].t <= now - DEMO_REACTION_MS) demoTargets.shift();
   const target = demoTargets[0].x;
