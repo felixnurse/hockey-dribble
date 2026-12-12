@@ -50,6 +50,13 @@ GAME_TYPES.dribble = {
     return directionChangesPerSecond(now).toFixed(1);
   },
 
+  // Demo: aim for the next gap, with a small side-to-side wobble like a real dribble.
+  autopilot(g, now) {
+    const next = g.gates.find((gate) => !gate.resolved);
+    const lane = next ? (next.gapL + next.gapR) / 2 : 0;
+    return lane + 0.1 * Math.sin((now / 1000) * Math.PI * 2 * 3);
+  },
+
   summary(g) {
     const avg = g.elapsed > 0 ? g.dirChanges / g.elapsed : 0;
     return `Walls hit ${g.misses} · Avg dribbles/s ${avg.toFixed(1)}`;

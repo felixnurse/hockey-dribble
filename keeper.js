@@ -351,6 +351,11 @@
       }
     },
 
+    // Demo: stand on the angle.
+    autopilot(g) {
+      return idealKeeperX(g.att) / KEEPER_RANGE;
+    },
+
     stat(now, g) {
       return g && g.trackedTime > 0 ? Math.round((100 * g.onAngleTime) / g.trackedTime) + '%' : '–';
     },
@@ -427,6 +432,14 @@
       } else if (g.phase === 'rest') {
         if (g.phaseT >= g.diff.rest) newShot(g, false);
       }
+    },
+
+    // Demo: get on the angle during the wind-up, then move to where the shot crosses the arc.
+    autopilot(g) {
+      if (g.phase === 'flight' && !g.shot.resolved) {
+        return lerp(g.shot.from, g.shot.to, g.shot.sCross).x / KEEPER_RANGE;
+      }
+      return idealKeeperX(g.att) / KEEPER_RANGE;
     },
 
     stat(now, g) {

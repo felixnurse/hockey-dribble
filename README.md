@@ -2,9 +2,13 @@
 
 A field hockey trainer for home: a dribbling game that works like a rhythm game, plus two goalkeeper games.
 
-- An **iPhone** lies on the floor in front of you with its camera pointing at the floor. It tracks the ball.
-- An **iPad** shows the game. Gates scroll towards you and you steer the ball left and right to get through the gaps.
-- The phone sends the ball's position to the iPad in real time over WebRTC (PeerJS). The free PeerJS cloud server is only used to pair the two devices. After that, data goes directly between them over your WiFi.
+- The **camera page** watches the ball (or a marker on a goalkeeper) and tracks it by colour.
+- The **game screen** shows the game. In the dribble game, gates scroll towards you and you steer the ball left and right to get through the gaps.
+- The two pages pair with a 4-letter code and talk over WebRTC (PeerJS). The free PeerJS cloud server is only used for pairing. After that, data goes directly between the pages.
+
+**One device is enough.** The camera page and the game screen can run on the same laptop or tablet in two browser windows (or two different browsers) side by side. Or use two devices, such as a phone on the floor as the camera and a tablet as the screen.
+
+**About page:** `about.html` shows each game playing itself, plus a demo of the camera tracking.
 
 It's plain HTML/CSS/JS with no build step, so it runs on any static HTTPS host, such as GitHub Pages.
 
@@ -12,22 +16,26 @@ It's plain HTML/CSS/JS with no build step, so it runs on any static HTTPS host, 
 
 | File | What it does |
 | --- | --- |
-| `index.html` | Landing page: choose "camera" or "screen" |
-| `game.html` / `game.js` | iPad screen: room code, menu, HUD, countdown, scoring, mouse/touch simulation |
+| `index.html` | Landing page: choose "game screen" or "camera" |
+| `about.html` | About page with live, self-playing demos of each game and of the tracking |
+| `game.html` / `game.js` | Game screen: room code, menu, HUD, countdown, scoring, mouse/touch simulation, demo mode (`?demo=dribble`) |
 | `dribble.js` | The dribble game (gates) |
 | `keeper.js` | The goalkeeper games (angles and shots) |
-| `sensor.html` / `sensor.js` | iPhone camera: colour tracking, lane calibration, sends `{x, y, conf, t}` |
+| `sensor.html` / `sensor.js` | Camera page: colour tracking, calibration, crop, mirroring, sends `{x, y, conf, t}`. `?code=ABCD` connects automatically; `?demo=1` tracks a drawn ball |
 | `common.js` | Shared helpers: PeerJS id prefix, room codes, localStorage, screen wake lock |
 | `style.css` | Shared styles |
 
 ## How to play
 
-1. On the iPad, open the site and tap **This is the screen (iPad)**. A 4-character room code appears.
-2. On the iPhone, open the site, tap **This is the camera (iPhone)**, type the code, and tap **Connect + camera**. Allow camera access.
-3. On the phone, **tap the ball** in the preview to pick its colour. Adjust the sliders until the ball is solid green and nothing else is purple.
+1. Open the site and tap **Game screen**. A 4-character room code appears.
+2. Start the camera:
+   - **Same device:** tap **Open camera window** in the game menu, or **Copy camera link** and paste it into a second browser. It connects by itself. Keep both windows visible side by side: browsers pause pages in hidden tabs, which stops the tracking.
+   - **Another device:** open the site there, tap **Camera**, type the code, and tap **Connect + camera**.
+   - Allow camera access. Pick **Back** or **Front (selfie)** camera, whichever faces you.
+3. On the camera page, **tap the ball** in the preview to pick its colour. Adjust the sliders until the ball is solid green and nothing else is purple.
 4. Optional: tap **Draw crop box** and drag a box around the area where you dribble. Everything outside it (shoes, furniture, a sofa the same colour as the ball) is ignored.
 5. Put the ball far left, in the centre and far right, and tap the matching **lane calibration** button each time.
-6. On the iPad, choose the game, difficulty and mode, then tap **Start**. A 3-second countdown gives you time to get ready; there's one after **Resume** too.
+6. On the game screen, choose the game, difficulty and mode, then tap **Start**. A 3-second countdown gives you time to get ready; there's one after **Resume** too.
 
 Modes:
 - **3 Lives**: each wall you hit costs a life.
@@ -46,7 +54,7 @@ The screen shows an overhead view of the goal and the D, with a big **position b
 - **Keeper shots**: the attacker winds up (get set on the angle), then shoots at a random spot in the goal. Move to get your body in the way. **Save %** is shown live.
 
 Setting up the camera for the keeper games:
-- Put the phone on a tripod or shelf **2–3 m in front of you**, at about waist height, so it sees you across your whole range. The iPad goes next to it, so you face it like a shooter.
+- Put the camera (a phone on a tripod or shelf, or a laptop) **2–3 m in front of you**, at about waist height, so it sees you across your whole range. The game screen goes next to it, so you face it like a shooter. With one laptop, the webcam and the game are in the same place already.
 - Wear one **bright coloured marker** the camera can track: a bib, or coloured tape on the helmet or chest. Pick a colour that isn't in your kit or the room. Tap it on the preview to pick its colour, and use the crop box to hide anything else that colour.
 - Calibrate with the lane buttons by standing at your far left, centre and far right. This calibration replaces the dribbling one, so recalibrate when you switch between dribbling and keeping.
 - Smoothing makes the keeper glide but adds a little lag. Try both settings.
@@ -61,7 +69,7 @@ python3 -m http.server 8000
 - Game: <http://localhost:8000/game.html>. Choose **Input → Mouse / touch** and play with the mouse.
 - Pairing test with two tabs: open <http://localhost:8000/sensor.html> in a second window, enter the code, tap **Connect + camera**, tick **Send a test value from this slider**, and drag the slider. The marker in the game moves. Make sure the game's Input is set to **Camera**.
 - Pairing needs an internet connection, because it uses the PeerJS cloud server.
-- Camera access only works on `localhost` or HTTPS. That's why the iPhone needs the deployed (HTTPS) site rather than `http://<your-mac-ip>:8000`.
+- Camera access only works on `localhost` or HTTPS. That's why a phone needs the deployed (HTTPS) site rather than `http://<your-mac-ip>:8000`.
 
 ## Deploying to GitHub Pages
 
@@ -72,9 +80,9 @@ gh api -X POST repos/{owner}/hockey-dribble/pages -f "source[branch]=main" -f "s
 
 The site goes live at `https://<your-username>.github.io/hockey-dribble/` after a minute or so. Every later `git push` to `main` redeploys it. The `.nojekyll` file tells Pages to serve the files as they are.
 
-## Add to the iPad home screen
+## Add to the home screen (iPhone / iPad)
 
-Open the game page in Safari, tap **Share → Add to Home Screen**, and launch it from there. It then runs full screen with no browser bars. Do the same on the iPhone with `sensor.html`. Turn on **rotation lock** on the iPad in landscape.
+Open the game page in Safari, tap **Share → Add to Home Screen**, and launch it from there. It then runs full screen with no browser bars. Do the same with the camera page on the phone. Turn on **rotation lock** on a tablet in landscape.
 
 ## Setting up the phone
 
@@ -94,5 +102,5 @@ Open the game page in Safari, tap **Share → Add to Home Screen**, and launch i
 ## How it works (for tinkering)
 
 - **Tracking** (`sensor.js`): each frame is drawn into a 160 px wide canvas and converted to HSV. Pixels close to the sampled colour are marked, and a flood fill finds the largest connected blob. Its centre (0..1) maps through the left/centre/right calibration to −1…+1. Confidence = blob size relative to 4× the minimum blob size.
-- **Messages**: the sensor sends `{type:'pos', x, y, conf, area, t, rtt}` every frame. The game sends back `{type:'echo', t}`. The sensor computes the round trip from that and includes it in its next messages, so the iPad can display it.
+- **Messages**: the sensor sends `{type:'pos', x, y, conf, area, t, rtt}` every frame. The game sends back `{type:'echo', t}`. The sensor computes the round trip from that and includes it in its next messages, so the game screen can display it.
 - **Tunables** are constants at the top of `game.js` (speeds, gap widths, lanes, smoothing, thresholds) and `sensor.js` (processing width).

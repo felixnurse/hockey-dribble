@@ -22,6 +22,7 @@
  *   update(game, dt, now) advance the game; call scoreSuccess()/scoreMiss()
  *   draw(now, game)       draw everything (game is null in the menu before a game)
  *   summary(game)         extra text for the results panel
+ *   autopilot(game, now)  the x a good player would aim for (drives the About page demos)
  */
 'use strict';
 
@@ -38,6 +39,13 @@ const DCPS_WINDOW_S = 3;          // direction changes per second are averaged o
 
 const GAME_TYPES = {};            // filled in by dribble.js and keeper.js
 
+// Demo mode (used by the About page): game.html?demo=dribble plays itself, with no
+// pairing and no menu. Each game type provides autopilot(game, now) -> target x.
+const PARAMS = new URLSearchParams(location.search);
+const DEMO = PARAMS.get('demo');  // null, or a key in GAME_TYPES
+const DEMO_REACTION_MS = 250;     // the autopilot reacts this late…
+const DEMO_SPEED = 3;             // …and moves at most this many x units per second
+
 // ======================= DOM =======================
 const canvas = document.getElementById('field');
 const ctx = canvas.getContext('2d');
@@ -53,6 +61,11 @@ const settings = {
   smoothing: loadSetting('smoothing', true),
   simulate: loadSetting('simulate', false),  // true = steer with mouse / finger instead of the camera
 };
+if (DEMO) {
+  // Demos never read or change the player's own settings.
+  Object.assign(settings, { game: DEMO, difficulty: PARAMS.get('difficulty') || 'medium',
+                            mode: 'practice', smoothing: true, simulate: false });
+}
 
 let game = null;      // the current game, or null before the first one
 let inputX = 0;       // latest target x from the sensor or the mouse
@@ -102,7 +115,7 @@ function setupPeer(code) {
 
   peer.on('open', () => {
     saveSetting('roomCode', code); // reuse the same code next time, so the phone can reconnect
-    if (!conn || !conn.open) setConnStatus('Waiting for the camera. Enter this code on the iPhone.', 'warn');
+    if (!conn || !conn.open) setConnStatus('Waiting for the camera. Enter this code on the camera page.', 'warn');
   });
 
   // The sensor connects to us.
@@ -242,7 +255,18 @@ function newGame() {
   type.init(game);
   el('result').hidden = true;
   hideMenu();
-  keepScreenAwake();
+  if (!DEMO) keepScreenAwake();
+}
+
+// Demo autopilot: chase the game's suggested target, a little late and at a human speed.
+const demoTargets = [];
+function demoStep(dt, now) {
+  demoTargets.push({ t: now, x: game.type.autopilot(game, now) });
+  while (demoTargets.length > 1 && demoTargets[1].t <= now - DEMO_REACTION_MS) demoTargets.shift();
+  const target = demoTargets[0].x;
+  const maxStep = DEMO_SPEED * dt;
+  inputX = clamp(inputX + clamp(target - inputX, -maxStep, maxStep), -1, 1);
+  trackDirection(inputX, now);
 }
 
 function updateGame(dt, now) {
@@ -340,6 +364,26 @@ el('resumeBtn').addEventListener('click', () => {
   hideMenu();
 });
 el('pauseBtn').addEventListener('click', pauseGame);
+
+// ---- Running the camera on this same device ----
+// The camera page with our room code in the link connects by itself.
+function cameraLink() {
+  return new URL('sensor.html?code=' + encodeURIComponent(roomCode || ''), location.href).href;
+}
+el('openCameraBtn').addEventListener('click', () => {
+  // A separate small window (not a tab), so it stays visible next to the game.
+  window.open(cameraLink(), 'dribble-camera', 'popup,width=460,height=900');
+});
+el('copyLinkBtn').addEventListener('click', async () => {
+  const btn = el('copyLinkBtn');
+  try {
+    await navigator.clipboard.writeText(cameraLink());
+    btn.textContent = 'Link copied ✓';
+  } catch (e) {
+    window.prompt('Copy this link into another browser:', cameraLink());
+  }
+  setTimeout(() => { btn.textContent = 'Copy camera link'; }, 2500);
+});
 window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') pauseGame();
   if ((e.key === ' ' || e.key === 'Enter') && !menu.hidden) { e.preventDefault(); newGame(); }
@@ -422,9 +466,15 @@ function updateHud(now, type) {
 
 // ======================= Main loop =======================
 let lastFrameAt = performance.now();
-function frame(now) {
-  const dt = Math.min(0.05, (now - lastFrameAt) / 1000); // cap dt so a stall doesn't teleport things
+function frame() {
+  // Use performance.now() rather than the time requestAnimationFrame passes in: inside an
+  // iframe (the About page demos) that can be on a different clock from our other timers.
+  const now = performance.now();
+  // cap dt so a stall doesn't teleport things, and never let time run backwards
+  const dt = clamp((now - lastFrameAt) / 1000, 0, 0.05);
   lastFrameAt = now;
+
+  if (DEMO && game) demoStep(dt, now);
 
   // Light exponential smoothing (frame-rate independent), or none.
   if (settings.smoothing) {
@@ -445,6 +495,13 @@ function frame(now) {
 // ======================= Start up =======================
 // Runs once every script (including the game types) has loaded.
 window.addEventListener('DOMContentLoaded', () => {
+  if (DEMO && GAME_TYPES[DEMO]) {
+    document.body.classList.add('demo'); // hides the menu and connection UI
+    newGame();
+    game.countdownUntil = 0;
+    requestAnimationFrame(frame);
+    return;
+  }
   if (typeof Peer === 'undefined') {
     setConnStatus('Couldn\'t load PeerJS (offline?). Mouse/touch simulation still works.', 'bad');
   } else {

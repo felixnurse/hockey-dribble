@@ -20,7 +20,15 @@
              autocomplete="off" autocapitalize="characters" spellcheck="false">
       <button id="connectBtn" class="big-btn">Connect + camera</button>
     </div>
-    <div id="status" class="status" style="margin-top:8px">Type the room code shown on the iPad.</div>
+    <div id="status" class="status" style="margin-top:8px">Type the room code shown on the game screen.</div>
+    <p class="small">The game can be on another device (a tablet or TV) or on this one in a second browser window.
+      If it's on this device, keep both windows visible side by side: browsers pause pages in hidden tabs.</p>
+    <label class="check">Camera:
+      <select id="facing" class="facing-select">
+        <option value="environment">Back camera</option>
+        <option value="user">Front (selfie) camera</option>
+      </select>
+    </label>
 
     <!-- 2. Camera preview with debug overlay -->
     <h2>2 · Tap the ball (or keeper marker) to pick its colour</h2>

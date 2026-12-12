@@ -1,13 +1,14 @@
 /*
- * sensor.js — the iPhone camera.
+ * sensor.js — the camera page. Runs on any device with a camera: an iPhone on the floor,
+ * an iPad, or a laptop webcam (even the same device as the game, in a second window).
  *
  * Every animation frame:
  *   1. draw the video, scaled down to PROC_WIDTH px wide, onto a hidden canvas
  *   2. mark each pixel whose HSV colour is close to the sampled ball colour
  *   3. find the largest connected blob of marked pixels: that's the ball
  *   4. turn its centre into a lane position from -1 to 1 using the lane calibration
- *   5. send { type:'pos', x, y, conf, area, t, rtt } to the iPad
- * The iPad echoes `t` back, which lets us measure the round-trip time (rtt).
+ *   5. send { type:'pos', x, y, conf, area, t, rtt } to the game screen
+ * The game echoes `t` back, which lets us measure the round-trip time (rtt).
  */
 'use strict';
 
@@ -36,6 +37,8 @@ let crop = loadSetting('crop2', null);
 // the floor. Lane calibration, the crop box and colour taps all use the mirrored picture.
 // ("lanes2" / "crop2": positions saved before mirroring existed would now be the wrong way round.)
 let mirror = loadSetting('mirror', true);
+// Which camera to use: 'environment' (back) or 'user' (front / selfie). Laptops just use their webcam.
+let facing = loadSetting('facing', 'environment');
 let cropMode = false;  // true while waiting for the user to drag a new crop box
 let cropDrag = null;   // the box being dragged, or null
 
@@ -55,7 +58,7 @@ const track = { found: false, rawX: 0.5, rawY: 0.5, x: 0, conf: 0, area: 0 };
 let cameraStarted = false;
 
 async function startCamera() {
-  if (cameraStarted) return;
+  if (cameraStarted || DEMO) return;
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
     setStatus('No camera access. The page must be opened over HTTPS (or localhost).', 'bad');
     return;
@@ -64,7 +67,7 @@ async function startCamera() {
     const stream = await navigator.mediaDevices.getUserMedia({
       audio: false,
       video: {
-        facingMode: { ideal: 'environment' }, // rear camera
+        facingMode: { ideal: facing },        // back or front camera
         width: { ideal: 640 },
         height: { ideal: 480 },
         frameRate: { ideal: 60 },
@@ -411,7 +414,7 @@ function setStatus(text, cls) {
 
 function connect() {
   code = $('codeInput').value.trim().toUpperCase();
-  if (code.length !== 4) { setStatus('The code has 4 characters. Check the iPad.', 'warn'); return; }
+  if (code.length !== 4) { setStatus('The code has 4 characters. Check the game screen.', 'warn'); return; }
   saveSetting('lastCode', code);
   wantConnection = true;
 
@@ -428,7 +431,7 @@ function connect() {
     peer.on('error', (err) => {
       console.warn('Peer error', err.type, err);
       if (err.type === 'peer-unavailable') {
-        setStatus(`No screen found with code ${code}. Is game.html open on the iPad? Retrying…`, 'bad');
+        setStatus(`No game screen found with code ${code}. Is the game page open? Retrying…`, 'bad');
       } else {
         setStatus('Connection problem (' + err.type + '). Retrying…', 'bad');
       }
@@ -496,8 +499,11 @@ $('codeInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('co
 let frames = 0;
 let fpsT0 = performance.now();
 
-function loop(now) {
+function loop() {
   requestAnimationFrame(loop);
+  // performance.now(), not requestAnimationFrame's time: the echo handler measures the round trip
+  // with performance.now(), so the timestamp we send must come from the same clock.
+  const now = performance.now();
 
   frames++;
   if (now - fpsT0 >= 1000) {
@@ -544,6 +550,73 @@ function updateReadouts() {
   $('xdot').style.left = ((track.x + 1) / 2) * 100 + '%';
 }
 
+// ======================= Front / back camera =======================
+$('facing').value = facing;
+$('facing').addEventListener('change', () => {
+  facing = $('facing').value;
+  saveSetting('facing', facing);
+  if (!cameraStarted) return;
+  video.srcObject.getTracks().forEach((t) => t.stop()); // restart with the other camera
+  cameraStarted = false;
+  startCamera();
+});
+
+// ======================= Demo mode (About page) =======================
+// sensor.html?demo=1 tracks a computer-drawn ball instead of a real camera, and never
+// connects or saves anything. It shows what the tracking overlay looks like.
+function startDemo() {
+  document.body.classList.add('demo');
+  saveSetting = () => {}; // never touch the visitor's real settings
+  const c = document.createElement('canvas');
+  c.width = 640;
+  c.height = 480;
+  const g = c.getContext('2d');
+  const t0 = performance.now();
+  function paint() {
+    const t = (performance.now() - t0) / 1000;
+    // wooden floor
+    g.fillStyle = '#5a4030';
+    g.fillRect(0, 0, 640, 480);
+    g.fillStyle = 'rgba(0,0,0,0.18)';
+    for (let y = 0; y < 480; y += 60) g.fillRect(0, y, 640, 3);
+    // an orange cone in the corner, outside the crop box (so it's ignored)
+    g.fillStyle = '#ff7a10';
+    g.beginPath(); g.moveTo(40, 100); g.lineTo(70, 20); g.lineTo(100, 100); g.fill();
+    // the ball, dribbled left and right at a varying pace
+    const phase = t * 2.6 + Math.sin(t * 0.7) * 1.5;
+    const bx = 320 + 210 * Math.sin(phase), by = 320 + 18 * Math.sin(phase * 2);
+    // the stick, following the ball
+    g.strokeStyle = '#1d2733'; g.lineWidth = 14; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(520, 480); g.lineTo(bx + 38, by + 10); g.lineTo(bx + 30, by + 34); g.stroke();
+    g.fillStyle = '#ff7a10';
+    g.beginPath(); g.arc(bx, by, 26, 0, Math.PI * 2); g.fill();
+    g.fillStyle = 'rgba(255,255,255,0.35)'; // highlight
+    g.beginPath(); g.arc(bx - 8, by - 9, 7, 0, Math.PI * 2); g.fill();
+  }
+  setInterval(paint, 33);
+  paint();
+  mirror = false;
+  applyMirror();
+  Object.assign(cfg, { hueTol: 15, satTol: 35, valTol: 35, minBlob: 10 });
+  target = Object.assign({ r: 255, g: 122, b: 16 }, rgbToHsv(255, 122, 16));
+  lanes = Object.assign({}, DEFAULT_LANES);
+  crop = { x0: 0.2, y0: 0.25, x1: 0.98, y1: 0.98 };
+  showSwatch();
+  video.srcObject = c.captureStream(30);
+  video.play().then(() => { cameraStarted = true; });
+}
+
+// ======================= Start up =======================
+const PARAMS = new URLSearchParams(location.search);
+const DEMO = PARAMS.has('demo');
+if (DEMO) {
+  startDemo();
+} else if (PARAMS.get('code')) {
+  // Opened from the game's "Open camera window" / "Copy camera link": connect straight away.
+  $('codeInput').value = PARAMS.get('code').toUpperCase();
+  connect();
+  startCamera();
+}
 showSwatch();
 showLaneInfo();
 requestAnimationFrame(loop);

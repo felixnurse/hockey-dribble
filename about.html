@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>About Dribble Hero</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav class="top-nav">
+    <a href="index.html">🏑 Dribble Hero</a>
+    <a href="index.html">Play →</a>
+  </nav>
+
+  <main class="about">
+    <section class="about-hero">
+      <h1>🏑 Dribble Hero</h1>
+      <p class="subtitle">Field hockey training games for home. A camera watches your ball (or you, in goal)
+        and you play by moving it, no controller needed.</p>
+      <div class="cta">
+        <a class="big-btn" href="index.html">Play now</a>
+        <a class="big-btn secondary" href="#setups">How to set it up</a>
+      </div>
+    </section>
+
+    <h2>The games</h2>
+    <p>Each demo below is the real game playing itself. Every game has Easy, Medium and Hard levels, and three modes:
+      <strong>3 Lives</strong>, endless <strong>Practice</strong>, and a <strong>60-second</strong> challenge.</p>
+
+    <article class="game-card">
+      <div class="demo-frame">
+        <iframe src="game.html?demo=dribble" loading="lazy" title="Dribble game demo" tabindex="-1"></iframe>
+        <span class="demo-label">Live demo</span>
+      </div>
+      <div>
+        <span class="tag">Dribbling</span>
+        <h3>Dribble</h3>
+        <p>Gates scroll towards you. Dribble the ball left and right to steer through the gaps: each gate you
+          get through scores a point, and hitting a wall costs a life or breaks your streak.</p>
+        <ul>
+          <li>Trains quick, controlled side-to-side ball carrying</li>
+          <li><strong>Dribbles per second</strong> measures how fast your ball changes direction</li>
+          <li>Hard mode is fast, with narrow gaps</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="game-card">
+      <div class="demo-frame">
+        <iframe src="game.html?demo=angles" loading="lazy" title="Keeper angles demo" tabindex="-1"></iframe>
+        <span class="demo-label">Live demo</span>
+      </div>
+      <div>
+        <span class="tag">Goalkeeping</span>
+        <h3>Keeper angles</h3>
+        <p>An attacker moves around the D and stops. Before they shoot, shuffle onto the right angle: the line
+          that splits their view of the two posts. On the angle is a save; off it is a goal.</p>
+        <ul>
+          <li>Trains positioning and quick, set footwork</li>
+          <li>The <strong>position bar</strong> at the bottom shows exactly where you are and where you should be</li>
+          <li><strong>On angle</strong> shows how much of the time you were in the right place</li>
+          <li>On Hard, the target only appears after each shot</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="game-card">
+      <div class="demo-frame">
+        <iframe src="game.html?demo=shots" loading="lazy" title="Keeper shots demo" tabindex="-1"></iframe>
+        <span class="demo-label">Live demo</span>
+      </div>
+      <div>
+        <span class="tag">Goalkeeping</span>
+        <h3>Keeper shots</h3>
+        <p>The attacker winds up while you set yourself on the angle. Then they shoot at a random spot in the goal,
+          and you move to get your body in the way.</p>
+        <ul>
+          <li>Trains reactions and moving to the ball</li>
+          <li>The incoming ball also shows on the position bar</li>
+          <li>Live <strong>save %</strong></li>
+        </ul>
+      </div>
+    </article>
+
+    <h2>The camera</h2>
+    <article class="game-card">
+      <div class="demo-frame camera">
+        <iframe src="sensor.html?demo=1" loading="lazy" title="Camera tracking demo" tabindex="-1"></iframe>
+        <span class="demo-label">Tracking demo</span>
+      </div>
+      <div>
+        <h3>Colour tracking</h3>
+        <p>The camera page finds your ball by its colour. Tap the ball on the preview to pick the colour,
+          and the game follows it from then on.</p>
+        <ul>
+          <li><strong style="color:#00ff78">Green</strong>: the ball being tracked; the yellow cross is its centre</li>
+          <li><strong style="color:#ff00ff">Purple</strong>: other things the same colour</li>
+          <li>The <strong>crop box</strong> hides everything outside your dribbling area (here, the cone in the corner)</li>
+          <li><strong>Blue lines</strong>: your far left, centre and far right, set by calibration</li>
+          <li>For the keeper games, wear a bright marker (a bib, or tape on the helmet) instead</li>
+        </ul>
+      </div>
+    </article>
+
+    <h2 id="setups">What you need</h2>
+    <p>One device with a camera is enough. The camera and the game are two web pages that pair with a 4-letter code,
+      so they can run on the same device or on two.</p>
+
+    <div class="setups">
+      <div class="setup">
+        <div class="icon">💻</div>
+        <h3>One device</h3>
+        <ol>
+          <li>On a laptop or tablet, open <strong>Game screen</strong>.</li>
+          <li>Tap <strong>Open camera window</strong>, or copy the camera link into a second browser.</li>
+          <li>Keep both windows visible side by side, with the camera facing you.</li>
+        </ol>
+      </div>
+      <div class="setup">
+        <div class="icon">📱 + 🖥️</div>
+        <h3>Two devices</h3>
+        <ol>
+          <li>Open <strong>Game screen</strong> on a tablet, laptop or TV browser.</li>
+          <li>Open <strong>Camera</strong> on a phone and type the code.</li>
+          <li>Lay the phone low on the floor, angled at your dribbling area.</li>
+        </ol>
+      </div>
+      <div class="setup">
+        <div class="icon">🥅</div>
+        <h3>Goalkeeper</h3>
+        <ol>
+          <li>Put the camera 2–3 m in front of you, about waist height.</li>
+          <li>Wear one bright marker and tap it on the camera preview.</li>
+          <li>Calibrate by standing at your far left, centre and far right.</li>
+        </ol>
+      </div>
+    </div>
+
+    <p class="callout" style="margin-top:18px">💡 <strong>Same device?</strong> Use two windows, not two tabs:
+      browsers pause pages in hidden tabs, which stops the camera tracking. Two different browsers (for example
+      Safari and Chrome) side by side work well too.</p>
+
+    <h2>How it works</h2>
+    <svg class="flow" viewBox="0 0 820 190" role="img" aria-label="The camera page sends the ball position to the game page">
+      <rect x="10" y="40" width="230" height="110" rx="16" fill="#161b22" stroke="#30363d" stroke-width="2"/>
+      <text x="125" y="85" text-anchor="middle" fill="#f0f3f6" font-size="22" font-weight="700">📷 Camera page</text>
+      <text x="125" y="115" text-anchor="middle" fill="#8b949e" font-size="15">finds the ball by colour</text>
+      <rect x="580" y="40" width="230" height="110" rx="16" fill="#161b22" stroke="#30363d" stroke-width="2"/>
+      <text x="695" y="85" text-anchor="middle" fill="#f0f3f6" font-size="22" font-weight="700">🖥️ Game page</text>
+      <text x="695" y="115" text-anchor="middle" fill="#8b949e" font-size="15">you steer with the ball</text>
+      <line x1="250" y1="95" x2="560" y2="95" stroke="#ff8a00" stroke-width="4"/>
+      <polygon points="560,85 578,95 560,105" fill="#ff8a00"/>
+      <text x="405" y="80" text-anchor="middle" fill="#f0f3f6" font-size="16">ball position, 60× a second</text>
+      <text x="405" y="122" text-anchor="middle" fill="#8b949e" font-size="14">direct link (WebRTC), paired with a 4-letter code</text>
+    </svg>
+    <p>Everything runs in the browser. No app to install and no account needed. After pairing, the position data goes
+      straight between the two pages.</p>
+
+    <h2>Tips</h2>
+    <ul>
+      <li>An <strong>orange ball</strong> tracks much better than a white one. White matches shoes, socks and skirting boards.</li>
+      <li>Use a plain floor that contrasts with the ball, and bright, even lighting.</li>
+      <li>Recalibrate whenever you move the camera, and when you switch between dribbling and keeping.</li>
+      <li>On a phone or tablet, use <strong>Share → Add to Home Screen</strong> to run the pages full screen.</li>
+    </ul>
+
+    <div class="about-hero"><a class="big-btn" href="index.html" style="display:inline-block">Start playing</a></div>
+  </main>
+</body>
+</html>
